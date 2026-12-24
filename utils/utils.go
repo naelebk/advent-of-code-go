@@ -8,6 +8,7 @@ package utils
 
 import (
 	"bufio"
+	"cmp"
 	"container/heap"
 	"fmt"
 	"io"
@@ -570,6 +571,62 @@ func SortMap[K comparable, V any](m map[K]V, less func(a, b Entry[K, V]) bool) [
 	}
 	sort.SliceStable(entries, func(i, j int) bool { return less(entries[i], entries[j]) })
 	return entries
+}
+
+// Keys renvoie les cles d'une map (ordre non garanti)
+func Keys[K comparable, V any](m map[K]V) []K {
+	keys := make([]K, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	return keys
+}
+
+// Values renvoie les valeurs d'une map (ordre non garanti)
+func Values[K comparable, V any](m map[K]V) []V {
+	values := make([]V, 0, len(m))
+	for _, v := range m {
+		values = append(values, v)
+	}
+	return values
+}
+
+// MaxBy renvoie l'element de la liste dont f(element) est le plus grand (comme
+// max_by en Ruby). En cas d'egalite, le premier rencontre est renvoye. Le
+// booleen est faux si la liste est vide
+//
+//	mots := []string{"a", "abc", "ab"}
+//	mot, _ := utils.MaxBy(mots, func(s string) int { return len(s) })
+//	// => "abc"
+func MaxBy[T any, K cmp.Ordered](list []T, f func(T) K) (T, bool) {
+	var best T
+	if len(list) == 0 {
+		return best, false
+	}
+	best = list[0]
+	bestKey := f(best)
+	for _, item := range list[1:] {
+		if k := f(item); k > bestKey {
+			best, bestKey = item, k
+		}
+	}
+	return best, true
+}
+
+// MinBy est comme MaxBy avec le plus petit (min_by en Ruby)
+func MinBy[T any, K cmp.Ordered](list []T, f func(T) K) (T, bool) {
+	var best T
+	if len(list) == 0 {
+		return best, false
+	}
+	best = list[0]
+	bestKey := f(best)
+	for _, item := range list[1:] {
+		if k := f(item); k < bestKey {
+			best, bestKey = item, k
+		}
+	}
+	return best, true
 }
 
 // Mathematiques

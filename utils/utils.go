@@ -4,14 +4,6 @@
 //
 //	import "aoc/utils"
 //	input := utils.ReadLines("day01-input.txt")
-//
-// Differences avec la version Ruby :
-//   - une grille est un [][]byte (ASCII uniquement), acces grille[ligne][colonne]
-//   - un point est un Point (X = colonne, Y = ligne), utilisable comme cle de map et comme noeud de graphe
-//   - les graphes sont generiques : Graph[T] et WeightedGraph[T], avec T = string, int, Point...
-//   - un chemin impossible renvoie -1 pour une distance, ou false pour le booleen de retour
-//   - Go ne garde pas l'ordre d'insertion des maps, contrairement a Ruby
-//   - les noms sont en CamelCase (en Go une fonction doit commencer par une majuscule pour etre exportee)
 package utils
 
 import (

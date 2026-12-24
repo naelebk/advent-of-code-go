@@ -17,7 +17,7 @@ const (
 func distance(from, to int) int {
 	d := utils.Pmod(to-from, len(PATTERN))
 	if d == 0 {
-		return 6
+		return len(PATTERN)
 	}
 	return d
 }

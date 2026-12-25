@@ -129,6 +129,133 @@ func (g WeightedGraph[T]) AddNode(a T) {
 	}
 }
 
+// Hash est une map generique
+type Hash[K comparable, V any] map[K]V
+
+// NewHash cree un hash vide : cles de type K, valeurs de type V
+//
+//	h := utils.NewHash[int, []string]()
+//	h[1] = append(h[1], "a")
+func NewHash[K comparable, V any]() Hash[K, V] {
+	return Hash[K, V]{}
+}
+
+// Set est un ensemble generique (equivalent de Set en Ruby)
+type Set[T comparable] map[T]struct{}
+
+// NewSet cree un ensemble, eventuellement avec des elements de depart
+//
+//	s := utils.NewSet(1, 2, 3)
+//	s.Add(4)
+//	s.Has(2) // true
+func NewSet[T comparable](items ...T) Set[T] {
+	set := Set[T]{}
+	set.Add(items...)
+	return set
+}
+
+// Add ajoute des elements
+func (s Set[T]) Add(items ...T) {
+	for _, item := range items {
+		s[item] = struct{}{}
+	}
+}
+
+// Has indique si l'element est present
+func (s Set[T]) Has(item T) bool {
+	_, ok := s[item]
+	return ok
+}
+
+// Remove retire un element (sans erreur s'il est absent)
+func (s Set[T]) Remove(item T) {
+	delete(s, item)
+}
+
+// Len renvoie le nombre d'elements
+func (s Set[T]) Len() int {
+	return len(s)
+}
+
+// Items renvoie les elements dans un ordre quelconque
+func (s Set[T]) Items() []T {
+	items := make([]T, 0, len(s))
+	for item := range s {
+		items = append(items, item)
+	}
+	return items
+}
+
+func (s Set[T]) String() string {
+	parts := make([]string, 0, len(s))
+	for item := range s {
+		parts = append(parts, Inspect(item))
+	}
+	sort.Strings(parts)
+	return "#<Set: {" + strings.Join(parts, ", ") + "}>"
+}
+
+// Queue est une file generique (premier entre, premier sorti)
+type Queue[T any] struct {
+	items []T
+	head  int
+}
+
+// NewQueue cree une file, eventuellement avec des elements de depart
+//
+//	q := utils.NewQueue(start)
+//	for !q.Empty() {
+//		node, _ := q.Pop()
+//		q.Push(voisin1, voisin2)
+//	}
+func NewQueue[T any](items ...T) *Queue[T] {
+	return &Queue[T]{items: append([]T(nil), items...)}
+}
+
+// Push ajoute des elements a la fin de la file
+func (q *Queue[T]) Push(items ...T) {
+	q.items = append(q.items, items...)
+}
+
+// Pop retire et renvoie le premier element. Le booleen est faux si la file est vide
+func (q *Queue[T]) Pop() (T, bool) {
+	var zero T
+	if q.head >= len(q.items) {
+		return zero, false
+	}
+	item := q.items[q.head]
+	q.items[q.head] = zero
+	q.head++
+	if q.head > 1024 && q.head*2 > len(q.items) {
+		q.items = append([]T(nil), q.items[q.head:]...)
+		q.head = 0
+	}
+	return item, true
+}
+
+// Peek renvoie le premier element sans le retirer
+func (q *Queue[T]) Peek() (T, bool) {
+	var zero T
+	if q.head >= len(q.items) {
+		return zero, false
+	}
+	return q.items[q.head], true
+}
+
+// Len renvoie le nombre d'elements dans la file
+func (q *Queue[T]) Len() int {
+	return len(q.items) - q.head
+}
+
+// Empty indique si la file est vide
+func (q *Queue[T]) Empty() bool {
+	return q.Len() == 0
+}
+
+func (q *Queue[T]) String() string {
+	return Inspect(q.items[q.head:])
+}
+
 // Divers de base
 
 // Die affiche un message d'erreur et arrete le programme
@@ -639,14 +766,8 @@ func Select[T any](list []T, keep func(T) bool) []T {
 	return result
 }
 
-func Reject[T any](list []T, keep func(T) bool) []T {
-	var result []T
-	for _, item := range list {
-		if !keep(item) {
-			result = append(result, item)
-		}
-	}
-	return result
+func Reject[T any](list []T, drop func(T) bool) []T {
+	return Select(list, func(item T) bool { return !drop(item) })
 }
 
 // Mathematiques

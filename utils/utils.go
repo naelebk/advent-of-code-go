@@ -629,6 +629,26 @@ func MinBy[T any, K cmp.Ordered](list []T, f func(T) K) (T, bool) {
 	return best, true
 }
 
+func Select[T any](list []T, keep func(T) bool) []T {
+	var result []T
+	for _, item := range list {
+		if keep(item) {
+			result = append(result, item)
+		}
+	}
+	return result
+}
+
+func Reject[T any](list []T, keep func(T) bool) []T {
+	var result []T
+	for _, item := range list {
+		if !keep(item) {
+			result = append(result, item)
+		}
+	}
+	return result
+}
+
 // Mathematiques
 
 // Gcd calcule le PGCD
